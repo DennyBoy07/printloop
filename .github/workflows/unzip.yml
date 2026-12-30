@@ -21,15 +21,14 @@ jobs:
           unzip -o printloop.zip -d _extract
           rm -f printloop.zip
           rm -f .github/workflows/unzip.yml
-          shopt -s dotglob
-          TOP="$(ls -1 _extract)"
-          if [ "$(echo "$TOP" | wc -l)" = "1" ] && [ -d "_extract/$TOP" ]; then
-            mv "_extract/$TOP"/* .
-            rm -rf _extract
+          COUNT="$(ls -1 _extract | wc -l)"
+          FIRST="$(ls -1 _extract | head -n 1)"
+          if [ "$COUNT" = "1" ] && [ -d "_extract/$FIRST" ]; then
+            cp -a "_extract/$FIRST/." .
           else
-            mv _extract/* .
-            rm -rf _extract
+            cp -a _extract/. .
           fi
+          rm -rf _extract
           ls -la
       - name: Commit extracted files
         run: |
