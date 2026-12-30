@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintLoop — Free browser design studio for merch &amp; print</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">🖨️ <strong>PrintLoop</strong> <span class="tag">free • no account • runs offline</span></div>
+  <div class="proj-controls">
+    <select id="folderSelect" title="Folder filter"></select>
+    <button id="btnNewFolder" title="New folder">📁＋ Folder</button>
+    <button id="btnRenameFolder" title="Rename selected folder">✎ Folder</button>
+    <button id="btnDeleteFolder" title="Delete selected folder">🗑 Folder</button>
+    <select id="moveToFolder" title="Move current project to folder"></select>
+    <select id="projectSelect" title="Project"></select>
+    <button id="btnNewProject" title="New project">＋ New</button>
+    <button id="btnDuplicateProject" title="Duplicate project">⧉ Duplicate</button>
+    <button id="btnRenameProject" title="Rename project">✎ Rename</button>
+    <button id="btnDeleteProject" title="Delete project">🗑 Delete</button>
+    <select id="artboardSelect" title="Artboard size"></select>
+    <button id="btnUndo" title="Undo (Ctrl+Z)">↩ Undo</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)">↪ Redo</button>
+    <span id="saveState" class="save-state">Saved ✓</span>
+  </div>
+</header>
+
+<main id="layout">
+  <!-- Left: tools -->
+  <aside id="toolbar">
+    <button class="tool active" data-tool="select" title="Select / move (V)">↖ Select</button>
+    <button class="tool" data-tool="text" title="Add text (T)">T Text</button>
+    <button class="tool" data-tool="rect" title="Rectangle">▭ Rect</button>
+    <button class="tool" data-tool="ellipse" title="Ellipse">◯ Ellipse</button>
+    <button class="tool" data-tool="star" title="Star">★ Star</button>
+    <button class="tool" data-tool="triangle" title="Triangle">△ Triangle</button>
+    <button class="tool" data-tool="badge" title="Badge">✦ Badge</button>
+    <button class="tool" data-tool="draw" title="Free draw (D)">✎ Draw</button>
+    <button class="tool" data-tool="pen" title="Pen tool — click to place points, click near the first point to close (P)">🖊 Pen</button>
+    <button class="tool" data-tool="hand" title="Hand tool — drag to pan around the canvas (H)">✋ Hand</button>
+    <button class="tool" data-tool="erase" title="Erase brush — drag over a selected image to erase">🧽 Erase</button>
+    <label class="zoom-label">Erase size <input type="number" id="eraseSize" min="4" max="200" value="40" style="width:56px"></label>
+    <button class="tool" id="btnUploadImage" title="Upload image">🖼 Image</button>
+    <input type="file" id="imageInput" accept="image/*" hidden>
+    <hr>
+    <button class="tool" id="btnAddBg" title="Set background colour">🎨 BG</button>
+    <input type="color" id="bgColor" value="#ffffff" title="Background colour">
+    <hr>
+    <button class="tool" id="btnAlignLeft" title="Align left">⇤ Left</button>
+    <button class="tool" id="btnAlignCenter" title="Align centre">⇔ Centre</button>
+    <button class="tool" id="btnAlignRight" title="Align right">⇥ Right</button>
+    <button class="tool" id="btnCenterCanvas" title="Centre on canvas">⊕ Centre</button>
+    <hr>
+    <label class="zoom-label">Zoom <span id="zoomLabel">60%</span></label>
+    <input type="range" id="zoomRange" min="10" max="200" value="60">
+  </aside>
+
+  <!-- Centre: canvas -->
+  <section id="canvasWrap">
+    <div id="rulerRow"><canvas id="rulerCorner" width="20" height="20"></canvas><canvas id="rulerTop" height="20"></canvas></div>
+    <div id="canvasRow"><canvas id="rulerLeft" width="20"></canvas><canvas id="editor" width="900" height="900"></canvas></div>
+    <div id="canvasHint">Click a tool, then click the canvas. Drag objects to move them. Drag a corner handle to resize. Double-click text to edit it. <strong>Ctrl/Cmd+A</strong> selects everything, <strong>Shift+click</strong> adds to the selection. Drag from a ruler to add a guide; drag a guide to move it. <button id="btnClearGuides">Clear guides</button></div>
+  </section>
+
+  <!-- Right: panels -->
+  <aside id="panels">
+    <div class="tabs">
+      <button class="tab active" data-tab="design">Design</button>
+      <button class="tab" data-tab="templates">Templates</button>
+      <button class="tab" data-tab="assets">Assets</button>
+      <button class="tab" data-tab="layers">Layers</button>
+      <button class="tab" data-tab="mockups">Mockups</button>
+      <button class="tab" data-tab="agent">Agent</button>
+      <button class="tab" data-tab="export">Export</button>
+      <button class="tab" data-tab="publish">Publish</button>
+      <button class="tab" data-tab="ai">AI (BYOK)</button>
+    </div>
+
+    <div class="panel active" id="panel-design">
+      <h3>Text</h3>
+      <label>Content <input type="text" id="propText" placeholder="Type text…"></label>
+      <label>Font
+        <select id="propFont">
+          <option value="Arial Black, sans-serif">Arial Black</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+          <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="Times New Roman, serif">Times New Roman</option>
+          <option value="Palatino, serif">Palatino</option>
+          <option value="Courier New, monospace">Courier New</option>
+          <option value="Impact, sans-serif">Impact</option>
+          <option value="Comic Sans MS, cursive">Comic Sans MS</option>
+        </select>
+      </label>
+      <div class="row">
+        <label>Size <input type="number" id="propSize" min="8" max="600" value="96"></label>
+        <label>Weight <select id="propWeight"><option value="400">Regular</option><option value="700">Bold</option><option value="900" selected>Black</option></select></label>
+      </div>
+      <div class="row">
+        <label>Colour <input type="color" id="propColor" value="#111111"></label>
+        <label>Letter spacing <input type="number" id="propSpacing" min="-10" max="40" value="0"></label>
+      </div>
+      <h3>Warp — Kittl-style lettering</h3>
+      <label>Transform
+        <select id="propWarp">
+          <option value="none">None</option>
+          <option value="arch">Arch</option>
+          <option value="wave">Wave</option>
+          <option value="rise">Rise</option>
+          <option value="flag">Flag</option>
+          <option value="circle">Circle</option>
+          <option value="angle">Angle</option>
+          <option value="distort">Distort</option>
+          <option value="custom">Custom curve</option>
+        </select>
+      </label>
+      <label>Intensity <input type="range" id="propWarpIntensity" min="-100" max="100" value="50"> <span id="warpIntensityLabel">50%</span></label>
+      <div id="customCurveRow" hidden>
+        <label>Curve height <input type="range" id="propCurveY" min="-100" max="100" value="-50"></label>
+        <label>Curve sideways <input type="range" id="propCurveX" min="-100" max="100" value="0"></label>
+      </div>
+      <h3>Shadow</h3>
+      <div class="row">
+        <label>Style <select id="propShadow"><option value="none">None</option><option value="drop">Drop</option><option value="line">Line</option><option value="block">Block</option><option value="3d">3D</option></select></label>
+        <label>Colour <input type="color" id="propShadowColor" value="#000000"></label>
+      </div>
+      <div class="row">
+        <label>Blur <input type="number" id="propShadowBlur" min="0" max="40" value="8"></label>
+        <label>Offset X <input type="number" id="propShadowDx" min="-40" max="40" value="6"></label>
+        <label>Offset Y <input type="number" id="propShadowDy" min="-40" max="40" value="6"></label>
+      </div>
+      <h3>Decoration &amp; outline</h3>
+      <div class="row">
+        <label>Outline width <input type="number" id="propOutline" min="0" max="30" value="0"></label>
+        <label>Outline colour <input type="color" id="propOutlineColor" value="#ffffff"></label>
+      </div>
+      <label>Decoration
+        <select id="propDecoration">
+          <option value="none">None</option>
+          <option value="underline">Underline</option>
+          <option value="strikethrough">Strikethrough</option>
+          <option value="cut">Colour cut (half)</option>
+        </select>
+      </label>
+      <label>Decoration colour <input type="color" id="propDecorationColor" value="#ffcf3f"></label>
+      <h3>Brand Kit</h3>
+      <label>Brand name <input type="text" id="brandName" placeholder="e.g. My Label"></label>
+      <div class="row">
+        <label>Colour 1 <input type="color" id="brandColor1" value="#111111"></label>
+        <label>Colour 2 <input type="color" id="brandColor2" value="#ffcf3f"></label>
+        <label>Colour 3 <input type="color" id="brandColor3" value="#6c4cf1"></label>
+      </div>
+      <label>Brand font
+        <select id="brandFont">
+          <option value="Arial Black, sans-serif">Arial Black</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="Times New Roman, serif">Times New Roman</option>
+          <option value="Courier New, monospace">Courier New</option>
+        </select>
+      </label>
+      <button id="btnSaveBrand">Save Brand Kit</button>
+      <button id="btnApplyBrand">Apply brand to selected text</button>
+      <p class="note">Brand Kit is saved in this browser only. Kittl's Brand Studio does the same job on its servers.</p>
+      <h3>Custom fonts</h3>
+      <button id="btnUploadFont">Upload a font (.ttf / .otf)</button>
+      <input type="file" id="fontInput" accept=".ttf,.otf,.woff,.woff2" hidden>
+      <p class="note">Uploaded fonts are added to the font list and saved in this browser. Kittl allows custom fonts on Pro and up.</p>
+      <h3>Shape / image</h3>
+      <div class="row">
+        <label>Fill <input type="color" id="propFill" value="#ffcf3f"></label>
+        <label>Opacity <input type="range" id="propOpacity" min="10" max="100" value="100"></label>
+      </div>
+      <button id="btnDeleteObject" class="danger">Delete selected object</button>
+      <p class="note" id="noSelectionNote">Select an object on the canvas to edit it here.</p>
+      <h3>Document Colours</h3>
+      <p class="note">Palette built automatically from the colours used on this canvas. Click a colour to apply it to the selected object(s).</p>
+      <div id="docColours"></div>
+      <h3>Glyphs</h3>
+      <div id="glyphPanel"></div>
+      <h3>Shape Builder</h3>
+      <p class="note">Select exactly two shapes, then combine them. The result replaces both shapes with one new object.</p>
+      <div class="row">
+        <button id="btnBoolUnion">Union</button>
+        <button id="btnBoolSubtract">Subtract</button>
+        <button id="btnBoolIntersect">Intersect</button>
+        <button id="btnBoolExclude">Exclude</button>
+      </div>
+      <p class="note">Clipping mask: select one image and one shape — the image is cut to the shape.</p>
+      <button id="btnClipMask">Clip image to shape</button>
+      <h3>Font Finder</h3>
+      <p class="note">Type a font name — PrintLoop finds the closest match in its own library (a name-based best guess, not identification from a photo).</p>
+      <label>Font name <input type="text" id="fontFinderQuery" placeholder="e.g. Bebas, Montserrat…"></label>
+      <button id="btnFontFinder">Find closest font</button>
+      <div id="fontFinderResults"></div>
+    </div>
+
+    <div class="panel" id="panel-templates">
+      <h3>Templates — original designs</h3>
+      <label>Category
+        <select id="templateFilter">
+          <option value="">All</option><option value="t-shirt">T-Shirt</option><option value="poster">Poster</option>
+          <option value="logo">Logo</option><option value="sticker">Sticker</option><option value="social">Social</option><option value="label">Label</option>
+        </select>
+      </label>
+      <div id="templateGrid"></div>
+      <p class="note">Click a template to load it into the current project (replaces the canvas). All templates are original PrintLoop designs.</p>
+    </div>
+
+    <div class="panel" id="panel-assets">
+      <h3>Stock assets — original PrintLoop art</h3>
+      <p class="note">63 original vector assets (illustrations, textures, patterns, badges, frames), drawn for PrintLoop. Click one to add it to the canvas. A fraction of Kittl's 1M+ library — but every asset here is free, offline and yours to use commercially.</p>
+      <label>Category
+        <select id="assetCategory">
+          <option value="">All</option><option value="illustrations">Illustrations</option>
+          <option value="textures">Textures</option><option value="patterns">Patterns</option>
+          <option value="badges">Badges</option><option value="frames">Frames</option>
+        </select>
+      </label>
+      <label>Search <input type="text" id="assetSearch" placeholder="e.g. star, wave, badge…"></label>
+      <label>Colour <input type="color" id="assetColor" value="#111111"></label>
+      <p class="note" id="assetCount"></p>
+      <div id="assetGrid"></div>
+    </div>
+
+    <div class="panel" id="panel-layers">
+      <h3>Layers</h3>
+      <div id="layerList"></div>
+      <p class="note">Top of the list = front. Use ↑ ↓ to reorder, 👁 to hide, 🔒 to lock.</p>
+    </div>
+
+    <div class="panel" id="panel-mockups">
+      <h3>Mockups</h3>
+      <label>Product <select id="mockupSelect"></select></label>
+      <label>Colour <select id="mockupColor"></select></label>
+      <div id="mockupPreview"></div>
+      <button id="btnDownloadMockup">Download mockup PNG</button>
+      <button id="btnDownloadAllMockups">Download all mockups</button>
+      <p class="note">Mockups are drawn by PrintLoop (no photos). Your design is fitted into the print area automatically. 10 products: t-shirt, hoodie, mug, tote, poster, cap, phone case, tumbler, notebook, apron.</p>
+    </div>
+
+    <div class="panel" id="panel-agent">
+      <h3>Creative Agent</h3>
+      <p class="note">Type a plain-English instruction. Offline commands run for real with no key: "make the title bigger", "arch it", "add a star", 'add text "SALE"', "change the colour to red", "make the background black", "centre it", "add a retro poster template". Anything else needs a BYOK LLM key in the AI panel — the agent never fakes a language-model reply.</p>
+      <div id="agentLog"></div>
+      <label>Instruction <input type="text" id="agentInput" placeholder="e.g. make the title bigger and arch it"></label>
+      <button id="btnAgentSend">Send</button>
+    </div>
+
+    <div class="panel" id="panel-export">
+      <h3>Export</h3>
+      <label>Size
+        <select id="exportPreset">
+          <option value="800">Web preview — 800px</option>
+          <option value="2000">HD — 2000px</option>
+          <option value="3600" selected>Print 300 dpi — 3600px</option>
+          <option value="5400">Max — 5400px</option>
+        </select>
+      </label>
+      <button id="btnExportPNG">Download PNG</button>
+      <button id="btnExportJPG">Download JPG</button>
+      <button id="btnExportSVG">Download SVG (vector)</button>
+      <button id="btnExportPDF">Download PDF (print)</button>
+      <button id="btnExportCMYK">Download CMYK PDF (approx.)</button>
+      <button id="btnExportVideo">Export video clip (WebM, 3s)</button>
+      <label><input type="checkbox" id="exportTransparent"> Transparent background (PNG)</label>
+      <p class="note">Everything is free here — the original Kittl paywalls SVG/PDF export, 300 dpi and high-res exports behind Pro. PrintLoop never paywalls export. The CMYK PDF uses a simple RGB→CMYK conversion with no ICC profile, so it is approximate — check a proof print before a big run.</p>
+      <h3>Version history</h3>
+      <p class="note">A snapshot is saved automatically every time the project saves (max 20 kept). Restore any version below.</p>
+      <button id="btnSaveVersion">Save a version now</button>
+      <div id="versionList"></div>
+      <h3>Project file</h3>
+      <button id="btnExportJSON">Download project (.json)</button>
+      <button id="btnImportJSON">Import project (.json)</button>
+      <input type="file" id="jsonInput" accept="application/json" hidden>
+    </div>
+
+    <div class="panel" id="panel-publish">
+      <h3>AI Flows — saved workflows that run</h3>
+      <p class="note">Each flow runs its steps in the app and downloads what it produces.</p>
+      <button data-flow="merch-launch">▶ Merch launch</button>
+      <button data-flow="etsy-listing">▶ Etsy listing</button>
+      <button data-flow="logo-pack">▶ Logo pack</button>
+      <div id="flowOutput"></div>
+      <h3>Comments on this design <span id="commentCount" class="note"></span></h3>
+      <p class="note">Pin a note to the design — stored locally with the project. No account, no server. Click a comment's Resolve when it is fixed.</p>
+      <button id="btnAddComment">＋ Add comment</button>
+      <div id="commentList"></div>
+      <h3>Print-on-demand &amp; marketplace integrations</h3>
+      <p class="note">Export payloads (title, tags, description) are generated here for free. API publish needs your own key and account with each provider — keys are stored only in this browser.</p>
+      <div id="providerList"></div>
+      <pre id="payloadPreview" class="payload"></pre>
+      <h3>Social &amp; ad exports</h3>
+      <p class="note">One-click export sized for each platform, with a copy-ready caption and hashtags.</p>
+      <label>Platform <select id="socialSelect"></select></label>
+      <button id="btnExportSocial">Export this size (PNG)</button>
+      <pre id="socialCaption" class="payload"></pre>
+      <h3>Share via link</h3>
+      <p class="note">The whole design is encoded into the link — anyone opening it gets the design and can comment on it. <strong>Async share, not live cursors:</strong> there is no real-time presence, and two people editing at once will overwrite each other on save.</p>
+      <button id="btnCopyShareLink">Copy share link</button>
+      <input type="text" id="shareLinkOut" placeholder="Share link appears here if clipboard is unavailable" readonly>
+      <label>Open a shared link <input type="text" id="shareLinkIn" placeholder="Paste a PrintLoop share link…"></label>
+      <button id="btnImportShareLink">Import shared design</button>
+    </div>
+
+    <div class="panel" id="panel-ai">
+      <h3>AI tools — bring your own key</h3>
+      <p class="note">PrintLoop is free and has no AI server of its own. These tools call a provider you choose, with a key you paste. Your key is stored only in your browser (localStorage) and never sent anywhere except the provider you pick. Nothing here pretends to work without a key.</p>
+      <label>Provider
+        <select id="aiProvider">
+          <option value="openai">OpenAI (DALL·E 3 / gpt-image)</option>
+          <option value="hf">Hugging Face Inference (free tier)</option>
+        </select>
+      </label>
+      <label>API key <input type="password" id="aiKey" placeholder="Paste your key here" autocomplete="off"></label>
+      <button id="btnSaveKey">Save key locally</button>
+      <span id="keyStatus" class="note"></span>
+      <h3>Generate image</h3>
+      <label>Prompt <input type="text" id="aiPrompt" placeholder="e.g. vintage sun illustration, flat vector style"></label>
+      <button id="btnGenerateImage">Generate &amp; add to canvas</button>
+      <h3>Background remover</h3>
+      <p class="note">Needs a remove.bg API key (free tier available at remove.bg). Select an image object first.</p>
+      <label>remove.bg key <input type="password" id="bgKey" placeholder="remove.bg API key" autocomplete="off"></label>
+      <button id="btnRemoveBg">Remove background of selected image</button>
+      <h3>Text-to-vector</h3>
+      <p class="note">Two honest paths. <strong>Offline keyword:</strong> type a word (star, heart, lightning, sun…) and an original vector from the built-in asset library is placed on the canvas — already a vector, no generation involved. <strong>BYOK image:</strong> generate with your own key, then vectorize locally.</p>
+      <label>Keyword or prompt <input type="text" id="vectorKeyword" placeholder="e.g. star"></label>
+      <button id="btnTextToVector">Keyword → vector (offline)</button>
+      <button id="btnByokTextToVector">Show BYOK image → vector steps</button>
+      <h3>Vectorizer (local, no key)</h3>
+      <p class="note">Converts the selected image into a posterised SVG (colour-quantised blocks). A simple local trace — not a cloud vectorizer.</p>
+      <label>Colours <input type="number" id="vectorColors" min="2" max="16" value="8"></label>
+      <button id="btnVectorize">Vectorize selected image</button>
+      <h3>Upscaler (local, no key)</h3>
+      <p class="note">Enlarges the selected image 2× or 3× with bilinear interpolation, in your browser. A local enlarger — not an AI upscaler.</p>
+      <label>Factor <select id="upscaleFactor"><option value="2">2×</option><option value="3">3×</option></select></label>
+      <button id="btnUpscale">Upscale selected image (local)</button>
+      <h3>Reframe (local, no key)</h3>
+      <p class="note">Extends the canvas to a new size, filling the new space with a blurred copy of your design or a solid colour. A local canvas extension — not AI outpainting.</p>
+      <label>New size
+        <select id="reframeTarget">
+          <option value="2000x2000">Etsy listing — 2000×2000</option>
+          <option value="2048x2048">Shopify — 2048×2048</option>
+          <option value="1080x1920">Story / Reel — 1080×1920</option>
+          <option value="1080x1080">Square — 1080×1080</option>
+          <option value="4500x5400">POD — 4500×5400</option>
+        </select>
+      </label>
+      <label>Fill <select id="reframeFill"><option value="blur">Blurred design</option><option value="solid">Solid background</option></select></label>
+      <button id="btnReframe">Reframe canvas (local)</button>
+      <div id="aiStatus" class="note"></div>
+    </div>
+  </aside>
+</main>
+
+<footer id="statusbar">
+  <span id="statusText">Ready.</span>
+  <span id="objectCount"></span>
+</footer>
+
+<script src="js/warp.js"></script>
+<script src="js/store.js"></script>
+<script src="js/export.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/mockups.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

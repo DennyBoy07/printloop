@@ -1,0 +1,79 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #e9e9ee; color: #222; }
+#topbar { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: #1c1c22; color: #fff; flex-wrap: wrap; }
+#topbar .brand { font-size: 18px; }
+#topbar .tag { font-size: 12px; color: #9fd6ff; font-weight: 400; }
+.proj-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+button, select, input[type=text], input[type=number], input[type=password] { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid #bbb; background: #fff; color: #222; }
+button { cursor: pointer; background: #f4f4f6; }
+button:hover { background: #e2e2ea; }
+#topbar button, #topbar select { background: #2c2c34; color: #fff; border-color: #555; }
+#topbar button:hover { background: #3a3a44; }
+.save-state { font-size: 12px; color: #8fe08f; }
+#layout { display: grid; grid-template-columns: 150px 1fr 330px; height: calc(100vh - 96px); }
+#toolbar { background: #f7f7fa; border-right: 1px solid #ccc; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+#toolbar .tool { text-align: left; }
+#toolbar .tool.active { background: #6c4cf1; color: #fff; border-color: #6c4cf1; }
+#toolbar hr { width: 100%; border: none; border-top: 1px solid #ddd; margin: 6px 0; }
+.zoom-label { font-size: 12px; }
+#canvasWrap { overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 18px; background: #d7d7de; }
+#rulerRow { display: flex; align-items: flex-start; }
+#rulerCorner { background: #f0f0f0; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; flex: none; }
+#rulerTop { background: #f0f0f0; border-bottom: 1px solid #ccc; cursor: ns-resize; display: block; }
+#canvasRow { display: flex; align-items: flex-start; }
+#rulerLeft { background: #f0f0f0; border-right: 1px solid #ccc; cursor: ew-resize; display: block; flex: none; }
+#editor { background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.25); cursor: crosshair; }
+#docColours { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.swatch { width: 34px; height: 34px; border-radius: 6px; border: 1px solid rgba(0,0,0,.3); color: #fff; font-size: 11px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.6); padding: 0; }
+.swatch:hover { outline: 2px solid #6c4cf1; }
+.glyph-group { font-size: 12px; font-weight: 700; color: #444; margin: 8px 0 4px; }
+.glyph { min-width: 30px; height: 30px; margin: 2px; font-size: 15px; padding: 2px 4px; }
+.glyph.unsupported { opacity: .35; text-decoration: line-through; }
+#versionList .layer-row { cursor: default; }
+#fontFinderResults { margin-top: 6px; }
+#canvasHint { margin-top: 10px; font-size: 12px; color: #555; }
+#panels { background: #f7f7fa; border-left: 1px solid #ccc; overflow-y: auto; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px; background: #ececf1; position: sticky; top: 0; z-index: 2; }
+.tab { flex: 1 1 30%; font-size: 12px; padding: 6px 2px; }
+.tab.active { background: #6c4cf1; color: #fff; }
+.panel { display: none; padding: 12px; }
+.panel.active { display: block; }
+.panel h3 { margin: 14px 0 6px; font-size: 14px; }
+.panel h3:first-child { margin-top: 0; }
+.panel label { display: block; font-size: 12px; margin: 6px 0; color: #444; }
+.panel label input, .panel label select { width: 100%; margin-top: 3px; }
+.row { display: flex; gap: 8px; }
+.row label { flex: 1; }
+.note { font-size: 12px; color: #666; line-height: 1.45; }
+.danger { background: #fde8e8; border-color: #e0a0a0; }
+.danger:hover { background: #fbd5d5; }
+#templateGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tpl-card { border: 1px solid #ccc; border-radius: 8px; overflow: hidden; cursor: pointer; background: #fff; }
+.tpl-card:hover { border-color: #6c4cf1; }
+.tpl-card canvas { width: 100%; display: block; }
+.tpl-card div { font-size: 11px; padding: 5px 6px; }
+.layer-row { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 5px; background: #fff; font-size: 12px; cursor: pointer; }
+.layer-row.selected { border-color: #6c4cf1; background: #efeaff; }
+.layer-row .lname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer-row button { padding: 2px 6px; font-size: 12px; }
+#mockupPreview canvas { width: 100%; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+#statusbar { display: flex; gap: 16px; padding: 6px 14px; background: #1c1c22; color: #ccc; font-size: 12px; }
+#statusbar span:last-child { margin-left: auto; }
+input[type=range] { width: 100%; }
+/* platform features: assets, agent, publish */
+#assetGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.asset-cell { border: 1px solid #ccc; border-radius: 8px; background: #fff; padding: 6px; cursor: pointer; }
+.asset-cell:hover { border-color: #6c4cf1; outline: 2px solid #6c4cf1; }
+.asset-cell svg { width: 100%; height: auto; display: block; }
+#agentLog { max-height: 260px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; background: #fff; padding: 8px; margin: 8px 0; font-size: 13px; line-height: 1.5; }
+.agent-you { color: #333; margin-bottom: 6px; }
+.agent-agent { color: #4a2fb8; margin-bottom: 10px; }
+.provider-card { border: 1px solid #ddd; border-radius: 8px; background: #fff; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+.provider-card label { display: block; margin-top: 8px; }
+.provider-card input { width: 100%; margin-top: 3px; }
+.provider-card button { margin-top: 8px; margin-right: 8px; }
+.provider-card a { display: inline-block; margin-top: 8px; font-size: 13px; }
+.payload { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px; font-size: 12px; line-height: 1.5; margin: 8px 0; }
+.layer-row.resolved { opacity: .6; }
+#flowOutput p { font-size: 13px; line-height: 1.5; margin: 4px 0; }
+#shareLinkOut, #shareLinkIn { width: 100%; margin: 6px 0; }
