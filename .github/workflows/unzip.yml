@@ -1,0 +1,41 @@
+name: Extract uploaded archive
+
+on:
+  push:
+    paths:
+      - 'printloop.zip'
+      - '.github/workflows/unzip.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract printloop.zip into the repo root
+        run: |
+          set -e
+          unzip -o printloop.zip -d _extract
+          rm -f printloop.zip
+          rm -f .github/workflows/unzip.yml
+          shopt -s dotglob
+          TOP="$(ls -1 _extract)"
+          if [ "$(echo "$TOP" | wc -l)" = "1" ] && [ -d "_extract/$TOP" ]; then
+            mv "_extract/$TOP"/* .
+            rm -rf _extract
+          else
+            mv _extract/* .
+            rm -rf _extract
+          fi
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Extract PrintLoop source files from upload" || echo "nothing to commit"
+          git push
