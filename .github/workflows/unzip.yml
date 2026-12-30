@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   unzip:
@@ -31,11 +30,16 @@ jobs:
           fi
           rm -rf _extract
           ls -la
-      - name: Commit extracted files
+      - name: Show CI workflow content (to add by hand, bot token cannot push workflow files)
+        run: |
+          echo '===== .github/workflows/ci.yml ====='
+          cat .github/workflows/ci.yml
+          echo '===== end of ci.yml ====='
+      - name: Commit extracted files except the CI workflow
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- ':!.github/workflows/ci.yml'
           git status --short
           git commit -m "Extract PrintLoop source files from upload" || echo "nothing to commit"
           git push
